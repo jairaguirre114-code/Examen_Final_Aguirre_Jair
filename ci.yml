@@ -1,0 +1,32 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ "main", "feature/**" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  ci-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validación de sintaxis (JS)
+        run: |
+          if [ -f src/app.js ]; then
+            node --check src/app.js
+          else
+            find . -name "*.js" -not -path "./node_modules/*" -exec node --check {} +
+          fi
+
+      - name: Prueba simple (README y estructura)
+        run: |
+          test -s README.md
+          echo "Validación CI correcta"
